@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Mensagens ICM Santa Efigênia</title>
+<meta name="theme-color" content="#AA1414">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ICM Mensagens">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+background: #f6f3f3;
+color: #1f1a1a;
+margin: 0;
+-webkit-text-size-adjust: 100%;
+}
+body { min-height: 100vh; min-height: -webkit-fill-available; }
+input, select, textarea, button { font-family: inherit; font-size: 16px; }
+.app { max-width: 560px; margin: 0 auto; min-height: 100vh; background: #f6f3f3; position: relative; }
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: block; }
+.topbar {
+position: sticky; top: 0; z-index: 30;
+display: flex; align-items: center; gap: 10px;
+padding: 14px 16px;
+padding-top: calc(env(safe-area-inset-top) + 14px);
+background: #AA1414; color: #fff;
+}
+.topbar h1 { font-size: 18px; font-weight: 700; margin: 0; flex: 1; min-width: 0; }
+.topbar .sub { font-size: 12px; opacity: .9; margin: 2px 0 0; font-weight: 500; }
+.icon-btn {
+border: 0; background: rgba(255,255,255,.15); color: #fff;
+width: 40px; height: 40px; border-radius: 10px; font-size: 18px; cursor: pointer;
+}
+.content { padding: 16px; padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
+.card {
+background: #fff; border: 1px solid #ebe3e3; border-radius: 14px;
+padding: 16px; margin-bottom: 14px;
+}
+.card-title { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+.card-sub { font-size: 13px; color: #6b6262; margin: 0 0 12px; line-height: 1.45; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 13px; font-weight: 600; color: #4a4444; margin-bottom: 6px; }
+.input {
+width: 100%; padding: 12px 14px; border: 1px solid #ddd5d5; border-radius: 12px;
+background: #fff; color: #1f1a1a;
+}
+.input:focus { outline: 2px solid #f0a0a0; border-color: #AA1414; }
+.btn {
+display: block; width: 100%; padding: 14px 16px; border: 0; border-radius: 12px;
+background: #AA1414; color: #fff; font-weight: 700; font-size: 16px; cursor: pointer;
+}
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn-ghost {
+background: transparent; color: #AA1414; border: 1px solid #e8c4c4;
+}
+.login-screen {
+min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+padding: 24px; padding-top: calc(env(safe-area-inset-top) + 24px);
+padding-bottom: calc(env(safe-area-inset-bottom) + 24px); background: #fff;
+}
+.login-wrap { max-width: 380px; width: 100%; margin: 0 auto; text-align: center; }
+.login-title { color: #AA1414; font-size: 28px; font-weight: 800; margin: 0; }
+.login-sub { color: #4a4444; font-size: 14px; margin: 8px 0 28px; line-height: 1.5; }
+.login-wrap .field { text-align: left; }
+.hero {
+background: linear-gradient(135deg, #fbe9e9, #fff); border: 1px solid #f0d4d4;
+border-radius: 14px; padding: 16px; margin-bottom: 14px; text-align: center;
+}
+.hero-label { font-size: 12px; text-transform: uppercase; color: #6b6262; font-weight: 600; }
+.hero-value { font-size: 22px; font-weight: 800; color: #AA1414; margin: 6px 0 0; }
+.badge-ok { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.badge-ok.ok { background: #e8f5ec; color: #0a7a35; }
+.badge-ok.wait { background: #f5f0e8; color: #8a5300; }
+.badge-ok.err { background: #fde8e8; color: #9b1c1c; }
+.spinner-overlay {
+position: fixed; inset: 0; background: rgba(255,255,255,.85); z-index: 80; display: none;
+flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+color: #AA1414; font-weight: 600;
+}
+.spinner-overlay.open { display: flex; }
+.spinner {
+width: 42px; height: 42px; border: 4px solid #f3d6d6; border-top-color: #AA1414;
+border-radius: 50%; animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.toast-msg {
+position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 24px);
+background: #2a2323; color: #fff; padding: 12px 40px 12px 16px; border-radius: 12px; font-size: 14px;
+z-index: 95; display: none; max-width: min(92vw, 420px); box-shadow: 0 8px 28px rgba(0,0,0,.22); cursor: pointer;
+}
+.toast-msg.show { display: block; }
+.toast-msg.toast-erro { background: #5c0b0b; }
+.toast-fechar {
+position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border: 0;
+background: transparent; color: inherit; font-size: 20px; cursor: pointer; opacity: .85;
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<section class="screen active login-screen" id="scr-login" aria-label="Login">
+<div class="login-wrap">
+<h1 class="login-title">ICM Mensagens</h1>
+<p class="login-sub">Santa Efigênia<br>Use seu nome para identificar ações no app.</p>
+<div class="field">
+<label for="inpOperador">Seu nome</label>
+<input class="input" id="inpOperador" type="text" autocomplete="name" placeholder="Ex.: Maria Silva">
+</div>
+<button type="button" class="btn" id="btnEntrar">Entrar</button>
+<p class="login-sub" style="margin-top:20px; font-size:12px; color:#a8a0a0">Projeto em construção — funcionalidades virão nas próximas etapas.</p>
+</div>
+</section>
+
+<section class="screen" id="scr-inicio" aria-label="Início">
+<header class="topbar">
+<div style="flex:1; min-width:0">
+<h1>ICM Mensagens</h1>
+<p class="sub" id="inicioOperador">—</p>
+</div>
+<button type="button" class="icon-btn" id="btnTrocarOperador" aria-label="Trocar operador" title="Trocar operador">↩</button>
+</header>
+<div class="content">
+<div class="hero">
+<div class="hero-label">Status</div>
+<div class="hero-value">Em construção</div>
+<p class="card-sub" style="margin-top:10px">Descreva nos próximos passos o que este app deve fazer (envio, modelos, grupos, etc.).</p>
+</div>
+<div class="card">
+<h2 class="card-title">Conexão com a API</h2>
+<p class="card-sub">Testa o Apps Script depois que você configurar a URL do deploy em <code>index.html</code>.</p>
+<p><span class="badge-ok wait" id="badgeApi">Aguardando teste</span></p>
+<button type="button" class="btn btn-ghost" id="btnTestarApi" style="margin-top:12px">Testar conexão</button>
+</div>
+</div>
+</section>
+
+<div class="spinner-overlay" id="overlaySalvando" aria-live="polite">
+<div class="spinner"></div>
+<div id="overlayTexto">Aguarde...</div>
+</div>
+
+<div class="toast-msg" id="toast" role="status" aria-live="polite">
+<span id="toastTexto"></span>
+<button type="button" class="toast-fechar" id="toastFechar" aria-label="Fechar aviso">&times;</button>
+</div>
+
+</div>
+
+<script>
+(function () {
+var URL_BASE = ""; // Cole aqui a URL do deploy do Apps Script (Web app)
+var TOKEN = "ICM-MENSAGENS-2026";
+var CHAVE_OPERADOR = "icm_mensagens_operador";
+
+var state = { operador: "", telaAtual: "login" };
+
+function $(id) { return document.getElementById(id); }
+
+function esconderToast() {
+var t = $("toast");
+if (!t) return;
+t.classList.remove("show", "toast-erro");
+clearTimeout(toast._t);
+}
+function toast(msg, opts) {
+opts = opts || {};
+var txt = $("toastTexto");
+if (!txt) return;
+txt.textContent = msg;
+$("toast").classList.toggle("toast-erro", !!opts.erro);
+$("toast").classList.add("show");
+clearTimeout(toast._t);
+toast._t = setTimeout(esconderToast, opts.erro ? 8000 : 2600);
+}
+function mostrarErro(msg) {
+toast(String(msg || "Algo deu errado."), { erro: true });
+}
+function mostrarSalvando(on, texto) {
+$("overlayTexto").textContent = texto || "Aguarde...";
+$("overlaySalvando").classList.toggle("open", !!on);
+}
+
+function irPara(id) {
+document.querySelectorAll(".screen").forEach(function (s) {
+s.classList.toggle("active", s.id === "scr-" + id);
+});
+state.telaAtual = id;
+}
+
+function entrar() {
+var campo = $("inpOperador");
+var nome = (campo.value || "").trim();
+if (!nome) {
+toast("Digite seu nome para entrar.");
+campo.focus();
+return;
+}
+try { localStorage.setItem(CHAVE_OPERADOR, nome); } catch (e) { /* ignore */ }
+state.operador = nome;
+$("inicioOperador").textContent = "Operador: " + nome;
+irPara("inicio");
+toast("Bem-vindo, " + nome + "!");
+}
+
+function restaurarSessao() {
+var salvo = "";
+try { salvo = localStorage.getItem(CHAVE_OPERADOR) || ""; } catch (e) { /* ignore */ }
+if (!salvo) return;
+state.operador = salvo;
+$("inpOperador").value = salvo;
+$("inicioOperador").textContent = "Operador: " + salvo;
+irPara("inicio");
+}
+
+function trocarOperador() {
+state.operador = "";
+try { localStorage.removeItem(CHAVE_OPERADOR); } catch (e) { /* ignore */ }
+irPara("login");
+$("inpOperador").focus();
+}
+
+function api(acao, params) {
+if (!URL_BASE) return Promise.reject(new Error("Configure URL_BASE no index.html."));
+var qs = "?acao=" + encodeURIComponent(acao) + "&token=" + encodeURIComponent(TOKEN);
+var p = params || {};
+Object.keys(p).forEach(function (k) {
+if (p[k] !== undefined && p[k] !== null) {
+qs += "&" + encodeURIComponent(k) + "=" + encodeURIComponent(p[k]);
+}
+});
+return fetch(URL_BASE + qs, { method: "GET", cache: "no-store" })
+.then(function (r) { return r.json(); })
+.then(function (j) {
+if (!j || j.ok === false) throw new Error((j && j.erro) || "Erro na API.");
+return j;
+});
+}
+
+function testarApi() {
+var badge = $("badgeApi");
+badge.className = "badge-ok wait";
+badge.textContent = "Testando...";
+mostrarSalvando(true, "Testando API...");
+api("ping")
+.then(function (j) {
+badge.className = "badge-ok ok";
+badge.textContent = "Conectado · " + (j.app || "OK");
+toast("API respondeu.");
+})
+.catch(function (err) {
+badge.className = "badge-ok err";
+badge.textContent = "Falhou";
+mostrarErro(err && err.message ? err.message : "Falha na conexão.");
+})
+.then(function () { mostrarSalvando(false); });
+}
+
+function ligarEventos() {
+$("btnEntrar").addEventListener("click", entrar);
+$("inpOperador").addEventListener("keydown", function (e) {
+if (e.key === "Enter") entrar();
+});
+$("btnTrocarOperador").addEventListener("click", trocarOperador);
+$("btnTestarApi").addEventListener("click", testarApi);
+$("toastFechar").addEventListener("click", function (e) { e.stopPropagation(); esconderToast(); });
+$("toast").addEventListener("click", function (e) {
+if (e.target && e.target.id === "toastFechar") return;
+esconderToast();
+});
+}
+
+ligarEventos();
+restaurarSessao();
+})();
+</script>
+</body>
+</html>
